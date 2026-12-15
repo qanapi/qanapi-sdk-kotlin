@@ -9,6 +9,8 @@ import cloud.qanapi.models.v3.encryption.EncryptionDecryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionDecryptResponse
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptResponse
+import cloud.qanapi.models.v3.encryption.EncryptionSwapParams
+import cloud.qanapi.models.v3.encryption.EncryptionSwapResponse
 import com.google.errorprone.annotations.MustBeClosed
 
 interface EncryptionServiceAsync {
@@ -50,6 +52,27 @@ interface EncryptionServiceAsync {
         params: EncryptionEncryptParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): EncryptionEncryptResponse
+
+    /**
+     * Decrypts up to 100 strings with the source encryption configuration and encrypts them again
+     * with the target encryption configuration. Each string keeps the classification it was
+     * encrypted with, and the caller must have access to that classification. A string that fails
+     * does not stop the others: it is returned as null in "data" and reported in "errors" by its
+     * index in the request. The x-qanapi-classification and x-qanapi-destination headers are not
+     * used by this endpoint.
+     */
+    suspend fun swap(
+        targetProxy: String,
+        params: EncryptionSwapParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): EncryptionSwapResponse =
+        swap(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
+
+    /** @see swap */
+    suspend fun swap(
+        params: EncryptionSwapParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): EncryptionSwapResponse
 
     /**
      * A view of [EncryptionServiceAsync] that provides access to raw HTTP responses for each
@@ -103,5 +126,24 @@ interface EncryptionServiceAsync {
             params: EncryptionEncryptParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<EncryptionEncryptResponse>
+
+        /**
+         * Returns a raw HTTP response for `post /v3/encryption/{proxy}/swap/{targetProxy}`, but is
+         * otherwise the same as [EncryptionServiceAsync.swap].
+         */
+        @MustBeClosed
+        suspend fun swap(
+            targetProxy: String,
+            params: EncryptionSwapParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<EncryptionSwapResponse> =
+            swap(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
+
+        /** @see swap */
+        @MustBeClosed
+        suspend fun swap(
+            params: EncryptionSwapParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<EncryptionSwapResponse>
     }
 }

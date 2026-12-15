@@ -101,7 +101,7 @@ val client: QanapiClient = QanapiOkHttpClient.builder()
     // Configures using the `qanapi.apiKey`, `qanapi.subdomain` and `qanapi.baseUrl` system properties
     // Or configures using the `QANAPI_API_KEY`, `QANAPI_SUBDOMAIN` and `QANAPI_BASE_URL` environment variables
     .fromEnv()
-    .bearerToken("My Bearer Token")
+    .apiKey("My API Key")
     .build()
 ```
 
@@ -489,21 +489,6 @@ val params: EncryptionEncryptParams = EncryptionEncryptParams.builder()
 ```
 
 These can be accessed on the built object later using the `_additionalHeaders()`, `_additionalQueryParams()`, and `_additionalBodyProperties()` methods.
-
-To set undocumented parameters on _nested_ headers, query params, or body classes, call the `putAdditionalProperty` method on the nested class:
-
-```kotlin
-import cloud.qanapi.core.JsonValue
-import cloud.qanapi.models.v2.encrypt.EncryptEncryptDataParams
-
-val params: EncryptEncryptDataParams = EncryptEncryptDataParams.builder()
-    .access(EncryptEncryptDataParams.Access.builder()
-        .putAdditionalProperty("secretProperty", JsonValue.from("42"))
-        .build())
-    .build()
-```
-
-These properties can be accessed on the nested built object later using the `_additionalProperties()` method.
 
 To set a documented parameter or property to an undocumented or not yet supported _value_, pass a [`JsonValue`](qanapi-kotlin-core/src/main/kotlin/cloud/qanapi/core/Values.kt) object to its setter:
 

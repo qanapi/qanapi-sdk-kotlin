@@ -1,15 +1,17 @@
 // File generated from our OpenAPI spec by Stainless.
 
-package cloud.qanapi.models.v2.auth
+package cloud.qanapi.models.v3.encryption
 
 import cloud.qanapi.core.ExcludeMissing
 import cloud.qanapi.core.JsonField
 import cloud.qanapi.core.JsonMissing
 import cloud.qanapi.core.JsonValue
 import cloud.qanapi.core.Params
+import cloud.qanapi.core.checkKnown
 import cloud.qanapi.core.checkRequired
 import cloud.qanapi.core.http.Headers
 import cloud.qanapi.core.http.QueryParams
+import cloud.qanapi.core.toImmutable
 import cloud.qanapi.errors.QanapiInvalidDataException
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
@@ -18,39 +20,40 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
 
-/** Login */
-class AuthLoginParams
+/**
+ * Decrypts up to 100 strings with the source encryption configuration and encrypts them again with
+ * the target encryption configuration. Each string keeps the classification it was encrypted with,
+ * and the caller must have access to that classification. A string that fails does not stop the
+ * others: it is returned as null in "data" and reported in "errors" by its index in the request.
+ * The x-qanapi-classification and x-qanapi-destination headers are not used by this endpoint.
+ */
+class EncryptionSwapParams
 private constructor(
+    private val proxy: String,
+    private val targetProxy: String?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
+    fun proxy(): String = proxy
+
+    fun targetProxy(): String? = targetProxy
+
     /**
+     * The encrypted strings to swap, in any order.
+     *
      * @throws QanapiInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun email(): String = body.email()
+    fun data(): List<String> = body.data()
 
     /**
-     * @throws QanapiInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun password(): String = body.password()
-
-    /**
-     * Returns the raw JSON value of [email].
+     * Returns the raw JSON value of [data].
      *
-     * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [data], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _email(): JsonField<String> = body._email()
-
-    /**
-     * Returns the raw JSON value of [password].
-     *
-     * Unlike [password], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _password(): JsonField<String> = body._password()
+    fun _data(): JsonField<List<String>> = body._data()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -65,59 +68,65 @@ private constructor(
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [AuthLoginParams].
+         * Returns a mutable builder for constructing an instance of [EncryptionSwapParams].
          *
          * The following fields are required:
          * ```kotlin
-         * .email()
-         * .password()
+         * .proxy()
+         * .data()
          * ```
          */
         fun builder() = Builder()
     }
 
-    /** A builder for [AuthLoginParams]. */
+    /** A builder for [EncryptionSwapParams]. */
     class Builder internal constructor() {
 
+        private var proxy: String? = null
+        private var targetProxy: String? = null
         private var body: Body.Builder = Body.builder()
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
-        internal fun from(authLoginParams: AuthLoginParams) = apply {
-            body = authLoginParams.body.toBuilder()
-            additionalHeaders = authLoginParams.additionalHeaders.toBuilder()
-            additionalQueryParams = authLoginParams.additionalQueryParams.toBuilder()
+        internal fun from(encryptionSwapParams: EncryptionSwapParams) = apply {
+            proxy = encryptionSwapParams.proxy
+            targetProxy = encryptionSwapParams.targetProxy
+            body = encryptionSwapParams.body.toBuilder()
+            additionalHeaders = encryptionSwapParams.additionalHeaders.toBuilder()
+            additionalQueryParams = encryptionSwapParams.additionalQueryParams.toBuilder()
         }
+
+        fun proxy(proxy: String) = apply { this.proxy = proxy }
+
+        fun targetProxy(targetProxy: String?) = apply { this.targetProxy = targetProxy }
 
         /**
          * Sets the entire request body.
          *
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
-         * - [email]
-         * - [password]
+         * - [data]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        fun email(email: String) = apply { body.email(email) }
+        /** The encrypted strings to swap, in any order. */
+        fun data(data: List<String>) = apply { body.data(data) }
 
         /**
-         * Sets [Builder.email] to an arbitrary JSON value.
+         * Sets [Builder.data] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.email] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.data] with a well-typed `List<String>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun email(email: JsonField<String>) = apply { body.email(email) }
-
-        fun password(password: String) = apply { body.password(password) }
+        fun data(data: JsonField<List<String>>) = apply { body.data(data) }
 
         /**
-         * Sets [Builder.password] to an arbitrary JSON value.
+         * Adds a single [String] to [Builder.data].
          *
-         * You should usually call [Builder.password] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun password(password: JsonField<String>) = apply { body.password(password) }
+        fun addData(data: String) = apply { body.addData(data) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -237,23 +246,36 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [AuthLoginParams].
+         * Returns an immutable instance of [EncryptionSwapParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
          * ```kotlin
-         * .email()
-         * .password()
+         * .proxy()
+         * .data()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): AuthLoginParams =
-            AuthLoginParams(body.build(), additionalHeaders.build(), additionalQueryParams.build())
+        fun build(): EncryptionSwapParams =
+            EncryptionSwapParams(
+                checkRequired("proxy", proxy),
+                targetProxy,
+                body.build(),
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
+            )
     }
 
     fun _body(): Body = body
+
+    fun _pathParam(index: Int): String =
+        when (index) {
+            0 -> proxy
+            1 -> targetProxy ?: ""
+            else -> ""
+        }
 
     override fun _headers(): Headers = additionalHeaders
 
@@ -262,42 +284,29 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
-        private val email: JsonField<String>,
-        private val password: JsonField<String>,
+        private val data: JsonField<List<String>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
-            @JsonProperty("email") @ExcludeMissing email: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("password") @ExcludeMissing password: JsonField<String> = JsonMissing.of(),
-        ) : this(email, password, mutableMapOf())
+            @JsonProperty("data") @ExcludeMissing data: JsonField<List<String>> = JsonMissing.of()
+        ) : this(data, mutableMapOf())
 
         /**
+         * The encrypted strings to swap, in any order.
+         *
          * @throws QanapiInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
-        fun email(): String = email.getRequired("email")
+        fun data(): List<String> = data.getRequired("data")
 
         /**
-         * @throws QanapiInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun password(): String = password.getRequired("password")
-
-        /**
-         * Returns the raw JSON value of [email].
+         * Returns the raw JSON value of [data].
          *
-         * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [data], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("email") @ExcludeMissing fun _email(): JsonField<String> = email
-
-        /**
-         * Returns the raw JSON value of [password].
-         *
-         * Unlike [password], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("password") @ExcludeMissing fun _password(): JsonField<String> = password
+        @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<List<String>> = data
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -318,8 +327,7 @@ private constructor(
              *
              * The following fields are required:
              * ```kotlin
-             * .email()
-             * .password()
+             * .data()
              * ```
              */
             fun builder() = Builder()
@@ -328,37 +336,39 @@ private constructor(
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
-            private var email: JsonField<String>? = null
-            private var password: JsonField<String>? = null
+            private var data: JsonField<MutableList<String>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(body: Body) = apply {
-                email = body.email
-                password = body.password
+                data = body.data.map { it.toMutableList() }
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
-            fun email(email: String) = email(JsonField.of(email))
+            /** The encrypted strings to swap, in any order. */
+            fun data(data: List<String>) = data(JsonField.of(data))
 
             /**
-             * Sets [Builder.email] to an arbitrary JSON value.
+             * Sets [Builder.data] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.email] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.data] with a well-typed `List<String>` value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun email(email: JsonField<String>) = apply { this.email = email }
-
-            fun password(password: String) = password(JsonField.of(password))
+            fun data(data: JsonField<List<String>>) = apply {
+                this.data = data.map { it.toMutableList() }
+            }
 
             /**
-             * Sets [Builder.password] to an arbitrary JSON value.
+             * Adds a single [String] to [Builder.data].
              *
-             * You should usually call [Builder.password] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * @throws IllegalStateException if the field was previously set to a non-list.
              */
-            fun password(password: JsonField<String>) = apply { this.password = password }
+            fun addData(data: String) = apply {
+                this.data =
+                    (this.data ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("data", it).add(data)
+                    }
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -386,16 +396,14 @@ private constructor(
              *
              * The following fields are required:
              * ```kotlin
-             * .email()
-             * .password()
+             * .data()
              * ```
              *
              * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Body =
                 Body(
-                    checkRequired("email", email),
-                    checkRequired("password", password),
+                    checkRequired("data", data).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -416,8 +424,7 @@ private constructor(
                 return@apply
             }
 
-            email()
-            password()
+            data()
             validated = true
         }
 
@@ -435,8 +442,7 @@ private constructor(
          *
          * Used for best match union deserialization.
          */
-        internal fun validity(): Int =
-            (if (email.asKnown() == null) 0 else 1) + (if (password.asKnown() == null) 0 else 1)
+        internal fun validity(): Int = (data.asKnown()?.size ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -444,17 +450,15 @@ private constructor(
             }
 
             return other is Body &&
-                email == other.email &&
-                password == other.password &&
+                data == other.data &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(email, password, additionalProperties) }
+        private val hashCode: Int by lazy { Objects.hash(data, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() =
-            "Body{email=$email, password=$password, additionalProperties=$additionalProperties}"
+        override fun toString() = "Body{data=$data, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
@@ -462,14 +466,17 @@ private constructor(
             return true
         }
 
-        return other is AuthLoginParams &&
+        return other is EncryptionSwapParams &&
+            proxy == other.proxy &&
+            targetProxy == other.targetProxy &&
             body == other.body &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(proxy, targetProxy, body, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "AuthLoginParams{body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "EncryptionSwapParams{proxy=$proxy, targetProxy=$targetProxy, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

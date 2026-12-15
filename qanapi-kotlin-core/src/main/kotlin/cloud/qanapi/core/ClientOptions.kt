@@ -107,7 +107,6 @@ private constructor(
     val apiKey: String,
     /** A subdomain from the Qanapi account Settings */
     val subdomain: String,
-    val bearerToken: String?,
 ) {
 
     init {
@@ -166,7 +165,6 @@ private constructor(
         private var logLevel: LogLevel = LogLevel.fromEnv()
         private var apiKey: String? = null
         private var subdomain: String? = null
-        private var bearerToken: String? = null
 
         internal fun from(clientOptions: ClientOptions) = apply {
             httpClient = clientOptions.originalHttpClient
@@ -183,7 +181,6 @@ private constructor(
             logLevel = clientOptions.logLevel
             apiKey = clientOptions.apiKey
             subdomain = clientOptions.subdomain
-            bearerToken = clientOptions.bearerToken
         }
 
         /**
@@ -304,8 +301,6 @@ private constructor(
 
         /** A subdomain from the Qanapi account Settings */
         fun subdomain(subdomain: String) = apply { this.subdomain = subdomain }
-
-        fun bearerToken(bearerToken: String?) = apply { this.bearerToken = bearerToken }
 
         fun headers(headers: Headers) = apply {
             this.headers.clear()
@@ -461,11 +456,6 @@ private constructor(
                     headers.replace("x-qanapi-authorization", it)
                 }
             }
-            bearerToken?.let {
-                if (!it.isEmpty()) {
-                    headers.replace("Authorization", "Bearer $it")
-                }
-            }
 
             return ClientOptions(
                 httpClient,
@@ -494,7 +484,6 @@ private constructor(
                 logLevel,
                 apiKey,
                 subdomain,
-                bearerToken,
             )
         }
     }

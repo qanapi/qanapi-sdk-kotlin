@@ -1704,6 +1704,7 @@ private constructor(
                 private val proxiedTo: JsonField<String>,
                 private val requestId: JsonField<String>,
                 private val statusCode: JsonField<Long>,
+                private val targetConfigurationId: JsonField<Long>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
             ) {
 
@@ -1742,6 +1743,9 @@ private constructor(
                     @JsonProperty("status_code")
                     @ExcludeMissing
                     statusCode: JsonField<Long> = JsonMissing.of(),
+                    @JsonProperty("target_configuration_id")
+                    @ExcludeMissing
+                    targetConfigurationId: JsonField<Long> = JsonMissing.of(),
                 ) : this(
                     apiKey,
                     apiKeyId,
@@ -1754,6 +1758,7 @@ private constructor(
                     proxiedTo,
                     requestId,
                     statusCode,
+                    targetConfigurationId,
                     mutableMapOf(),
                 )
 
@@ -1822,6 +1827,16 @@ private constructor(
                  *   if the server responded with an unexpected value).
                  */
                 fun statusCode(): Long? = statusCode.getNullable("status_code")
+
+                /**
+                 * For a swap request, the configuration the data was encrypted to. Null for other
+                 * requests.
+                 *
+                 * @throws QanapiInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun targetConfigurationId(): Long? =
+                    targetConfigurationId.getNullable("target_configuration_id")
 
                 /**
                  * Returns the raw JSON value of [apiKey].
@@ -1927,6 +1942,16 @@ private constructor(
                 @ExcludeMissing
                 fun _statusCode(): JsonField<Long> = statusCode
 
+                /**
+                 * Returns the raw JSON value of [targetConfigurationId].
+                 *
+                 * Unlike [targetConfigurationId], this method doesn't throw if the JSON field has
+                 * an unexpected type.
+                 */
+                @JsonProperty("target_configuration_id")
+                @ExcludeMissing
+                fun _targetConfigurationId(): JsonField<Long> = targetConfigurationId
+
                 @JsonAnySetter
                 private fun putAdditionalProperty(key: String, value: JsonValue) {
                     additionalProperties.put(key, value)
@@ -1959,6 +1984,7 @@ private constructor(
                     private var proxiedTo: JsonField<String> = JsonMissing.of()
                     private var requestId: JsonField<String> = JsonMissing.of()
                     private var statusCode: JsonField<Long> = JsonMissing.of()
+                    private var targetConfigurationId: JsonField<Long> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                     internal fun from(apiLog: ApiLog) = apply {
@@ -1973,6 +1999,7 @@ private constructor(
                         proxiedTo = apiLog.proxiedTo
                         requestId = apiLog.requestId
                         statusCode = apiLog.statusCode
+                        targetConfigurationId = apiLog.targetConfigurationId
                         additionalProperties = apiLog.additionalProperties.toMutableMap()
                     }
 
@@ -2116,6 +2143,32 @@ private constructor(
                         this.statusCode = statusCode
                     }
 
+                    /**
+                     * For a swap request, the configuration the data was encrypted to. Null for
+                     * other requests.
+                     */
+                    fun targetConfigurationId(targetConfigurationId: Long?) =
+                        targetConfigurationId(JsonField.ofNullable(targetConfigurationId))
+
+                    /**
+                     * Alias for [Builder.targetConfigurationId].
+                     *
+                     * This unboxed primitive overload exists for backwards compatibility.
+                     */
+                    fun targetConfigurationId(targetConfigurationId: Long) =
+                        targetConfigurationId(targetConfigurationId as Long?)
+
+                    /**
+                     * Sets [Builder.targetConfigurationId] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.targetConfigurationId] with a well-typed
+                     * [Long] value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun targetConfigurationId(targetConfigurationId: JsonField<Long>) = apply {
+                        this.targetConfigurationId = targetConfigurationId
+                    }
+
                     fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                         this.additionalProperties.clear()
                         putAllAdditionalProperties(additionalProperties)
@@ -2156,6 +2209,7 @@ private constructor(
                             proxiedTo,
                             requestId,
                             statusCode,
+                            targetConfigurationId,
                             additionalProperties.toMutableMap(),
                         )
                 }
@@ -2188,6 +2242,7 @@ private constructor(
                     proxiedTo()
                     requestId()
                     statusCode()
+                    targetConfigurationId()
                     validated = true
                 }
 
@@ -2216,7 +2271,8 @@ private constructor(
                         (if (proxied.asKnown() == null) 0 else 1) +
                         (if (proxiedTo.asKnown() == null) 0 else 1) +
                         (if (requestId.asKnown() == null) 0 else 1) +
-                        (if (statusCode.asKnown() == null) 0 else 1)
+                        (if (statusCode.asKnown() == null) 0 else 1) +
+                        (if (targetConfigurationId.asKnown() == null) 0 else 1)
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -2235,6 +2291,7 @@ private constructor(
                         proxiedTo == other.proxiedTo &&
                         requestId == other.requestId &&
                         statusCode == other.statusCode &&
+                        targetConfigurationId == other.targetConfigurationId &&
                         additionalProperties == other.additionalProperties
                 }
 
@@ -2251,6 +2308,7 @@ private constructor(
                         proxiedTo,
                         requestId,
                         statusCode,
+                        targetConfigurationId,
                         additionalProperties,
                     )
                 }
@@ -2258,7 +2316,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "ApiLog{apiKey=$apiKey, apiKeyId=$apiKeyId, configurationId=$configurationId, createdAt=$createdAt, domain=$domain, endpoint=$endpoint, method=$method, proxied=$proxied, proxiedTo=$proxiedTo, requestId=$requestId, statusCode=$statusCode, additionalProperties=$additionalProperties}"
+                    "ApiLog{apiKey=$apiKey, apiKeyId=$apiKeyId, configurationId=$configurationId, createdAt=$createdAt, domain=$domain, endpoint=$endpoint, method=$method, proxied=$proxied, proxiedTo=$proxiedTo, requestId=$requestId, statusCode=$statusCode, targetConfigurationId=$targetConfigurationId, additionalProperties=$additionalProperties}"
             }
 
             class QanapiFlowLog
@@ -2268,6 +2326,7 @@ private constructor(
                 private val configurationId: JsonField<Long>,
                 private val createdAt: JsonField<OffsetDateTime>,
                 private val email: JsonField<String>,
+                private val metadata: JsonField<Metadata>,
                 private val requestId: JsonField<String>,
                 private val type: JsonField<String>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
@@ -2287,11 +2346,23 @@ private constructor(
                     @JsonProperty("email")
                     @ExcludeMissing
                     email: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("metadata")
+                    @ExcludeMissing
+                    metadata: JsonField<Metadata> = JsonMissing.of(),
                     @JsonProperty("request_id")
                     @ExcludeMissing
                     requestId: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
-                ) : this(action, configurationId, createdAt, email, requestId, type, mutableMapOf())
+                ) : this(
+                    action,
+                    configurationId,
+                    createdAt,
+                    email,
+                    metadata,
+                    requestId,
+                    type,
+                    mutableMapOf(),
+                )
 
                 /**
                  * @throws QanapiInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -2316,6 +2387,12 @@ private constructor(
                  *   if the server responded with an unexpected value).
                  */
                 fun email(): String? = email.getNullable("email")
+
+                /**
+                 * @throws QanapiInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun metadata(): Metadata? = metadata.getNullable("metadata")
 
                 /**
                  * @throws QanapiInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -2366,6 +2443,16 @@ private constructor(
                 @JsonProperty("email") @ExcludeMissing fun _email(): JsonField<String> = email
 
                 /**
+                 * Returns the raw JSON value of [metadata].
+                 *
+                 * Unlike [metadata], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("metadata")
+                @ExcludeMissing
+                fun _metadata(): JsonField<Metadata> = metadata
+
+                /**
                  * Returns the raw JSON value of [requestId].
                  *
                  * Unlike [requestId], this method doesn't throw if the JSON field has an unexpected
@@ -2410,6 +2497,7 @@ private constructor(
                     private var configurationId: JsonField<Long> = JsonMissing.of()
                     private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
                     private var email: JsonField<String> = JsonMissing.of()
+                    private var metadata: JsonField<Metadata> = JsonMissing.of()
                     private var requestId: JsonField<String> = JsonMissing.of()
                     private var type: JsonField<String> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -2419,6 +2507,7 @@ private constructor(
                         configurationId = qanapiFlowLog.configurationId
                         createdAt = qanapiFlowLog.createdAt
                         email = qanapiFlowLog.email
+                        metadata = qanapiFlowLog.metadata
                         requestId = qanapiFlowLog.requestId
                         type = qanapiFlowLog.type
                         additionalProperties = qanapiFlowLog.additionalProperties.toMutableMap()
@@ -2481,6 +2570,17 @@ private constructor(
                      */
                     fun email(email: JsonField<String>) = apply { this.email = email }
 
+                    fun metadata(metadata: Metadata?) = metadata(JsonField.ofNullable(metadata))
+
+                    /**
+                     * Sets [Builder.metadata] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.metadata] with a well-typed [Metadata] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
+
                     fun requestId(requestId: String?) = requestId(JsonField.ofNullable(requestId))
 
                     /**
@@ -2538,6 +2638,7 @@ private constructor(
                             configurationId,
                             createdAt,
                             email,
+                            metadata,
                             requestId,
                             type,
                             additionalProperties.toMutableMap(),
@@ -2565,6 +2666,7 @@ private constructor(
                     configurationId()
                     createdAt()
                     email()
+                    metadata()?.validate()
                     requestId()
                     type()
                     validated = true
@@ -2589,8 +2691,216 @@ private constructor(
                         (if (configurationId.asKnown() == null) 0 else 1) +
                         (if (createdAt.asKnown() == null) 0 else 1) +
                         (if (email.asKnown() == null) 0 else 1) +
+                        (metadata.asKnown()?.validity() ?: 0) +
                         (if (requestId.asKnown() == null) 0 else 1) +
                         (if (type.asKnown() == null) 0 else 1)
+
+                class Metadata
+                @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                private constructor(
+                    private val googleResourceId: JsonField<String>,
+                    private val smimeMessageId: JsonField<String>,
+                    private val additionalProperties: MutableMap<String, JsonValue>,
+                ) {
+
+                    @JsonCreator
+                    private constructor(
+                        @JsonProperty("google_resource_id")
+                        @ExcludeMissing
+                        googleResourceId: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("smime_message_id")
+                        @ExcludeMissing
+                        smimeMessageId: JsonField<String> = JsonMissing.of(),
+                    ) : this(googleResourceId, smimeMessageId, mutableMapOf())
+
+                    /**
+                     * @throws QanapiInvalidDataException if the JSON field has an unexpected type
+                     *   (e.g. if the server responded with an unexpected value).
+                     */
+                    fun googleResourceId(): String? =
+                        googleResourceId.getNullable("google_resource_id")
+
+                    /**
+                     * @throws QanapiInvalidDataException if the JSON field has an unexpected type
+                     *   (e.g. if the server responded with an unexpected value).
+                     */
+                    fun smimeMessageId(): String? = smimeMessageId.getNullable("smime_message_id")
+
+                    /**
+                     * Returns the raw JSON value of [googleResourceId].
+                     *
+                     * Unlike [googleResourceId], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("google_resource_id")
+                    @ExcludeMissing
+                    fun _googleResourceId(): JsonField<String> = googleResourceId
+
+                    /**
+                     * Returns the raw JSON value of [smimeMessageId].
+                     *
+                     * Unlike [smimeMessageId], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("smime_message_id")
+                    @ExcludeMissing
+                    fun _smimeMessageId(): JsonField<String> = smimeMessageId
+
+                    @JsonAnySetter
+                    private fun putAdditionalProperty(key: String, value: JsonValue) {
+                        additionalProperties.put(key, value)
+                    }
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /** Returns a mutable builder for constructing an instance of [Metadata]. */
+                        fun builder() = Builder()
+                    }
+
+                    /** A builder for [Metadata]. */
+                    class Builder internal constructor() {
+
+                        private var googleResourceId: JsonField<String> = JsonMissing.of()
+                        private var smimeMessageId: JsonField<String> = JsonMissing.of()
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        internal fun from(metadata: Metadata) = apply {
+                            googleResourceId = metadata.googleResourceId
+                            smimeMessageId = metadata.smimeMessageId
+                            additionalProperties = metadata.additionalProperties.toMutableMap()
+                        }
+
+                        fun googleResourceId(googleResourceId: String?) =
+                            googleResourceId(JsonField.ofNullable(googleResourceId))
+
+                        /**
+                         * Sets [Builder.googleResourceId] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.googleResourceId] with a well-typed
+                         * [String] value instead. This method is primarily for setting the field to
+                         * an undocumented or not yet supported value.
+                         */
+                        fun googleResourceId(googleResourceId: JsonField<String>) = apply {
+                            this.googleResourceId = googleResourceId
+                        }
+
+                        fun smimeMessageId(smimeMessageId: String?) =
+                            smimeMessageId(JsonField.ofNullable(smimeMessageId))
+
+                        /**
+                         * Sets [Builder.smimeMessageId] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.smimeMessageId] with a well-typed
+                         * [String] value instead. This method is primarily for setting the field to
+                         * an undocumented or not yet supported value.
+                         */
+                        fun smimeMessageId(smimeMessageId: JsonField<String>) = apply {
+                            this.smimeMessageId = smimeMessageId
+                        }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [Metadata].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         */
+                        fun build(): Metadata =
+                            Metadata(
+                                googleResourceId,
+                                smimeMessageId,
+                                additionalProperties.toMutableMap(),
+                            )
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws QanapiInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Metadata = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        googleResourceId()
+                        smimeMessageId()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: QanapiInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    internal fun validity(): Int =
+                        (if (googleResourceId.asKnown() == null) 0 else 1) +
+                            (if (smimeMessageId.asKnown() == null) 0 else 1)
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Metadata &&
+                            googleResourceId == other.googleResourceId &&
+                            smimeMessageId == other.smimeMessageId &&
+                            additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy {
+                        Objects.hash(googleResourceId, smimeMessageId, additionalProperties)
+                    }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() =
+                        "Metadata{googleResourceId=$googleResourceId, smimeMessageId=$smimeMessageId, additionalProperties=$additionalProperties}"
+                }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -2602,6 +2912,7 @@ private constructor(
                         configurationId == other.configurationId &&
                         createdAt == other.createdAt &&
                         email == other.email &&
+                        metadata == other.metadata &&
                         requestId == other.requestId &&
                         type == other.type &&
                         additionalProperties == other.additionalProperties
@@ -2613,6 +2924,7 @@ private constructor(
                         configurationId,
                         createdAt,
                         email,
+                        metadata,
                         requestId,
                         type,
                         additionalProperties,
@@ -2622,7 +2934,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "QanapiFlowLog{action=$action, configurationId=$configurationId, createdAt=$createdAt, email=$email, requestId=$requestId, type=$type, additionalProperties=$additionalProperties}"
+                    "QanapiFlowLog{action=$action, configurationId=$configurationId, createdAt=$createdAt, email=$email, metadata=$metadata, requestId=$requestId, type=$type, additionalProperties=$additionalProperties}"
             }
         }
 

@@ -603,6 +603,7 @@ private constructor(
         private val proxiedTo: JsonField<String>,
         private val requestId: JsonField<String>,
         private val statusCode: JsonField<Long>,
+        private val targetConfigurationId: JsonField<Long>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -633,6 +634,9 @@ private constructor(
             @JsonProperty("status_code")
             @ExcludeMissing
             statusCode: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("target_configuration_id")
+            @ExcludeMissing
+            targetConfigurationId: JsonField<Long> = JsonMissing.of(),
         ) : this(
             apiKey,
             apiKeyId,
@@ -645,6 +649,7 @@ private constructor(
             proxiedTo,
             requestId,
             statusCode,
+            targetConfigurationId,
             mutableMapOf(),
         )
 
@@ -713,6 +718,15 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun statusCode(): Long? = statusCode.getNullable("status_code")
+
+        /**
+         * For a swap request, the configuration the data was encrypted to. Null for other requests.
+         *
+         * @throws QanapiInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun targetConfigurationId(): Long? =
+            targetConfigurationId.getNullable("target_configuration_id")
 
         /**
          * Returns the raw JSON value of [apiKey].
@@ -796,6 +810,16 @@ private constructor(
          */
         @JsonProperty("status_code") @ExcludeMissing fun _statusCode(): JsonField<Long> = statusCode
 
+        /**
+         * Returns the raw JSON value of [targetConfigurationId].
+         *
+         * Unlike [targetConfigurationId], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("target_configuration_id")
+        @ExcludeMissing
+        fun _targetConfigurationId(): JsonField<Long> = targetConfigurationId
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -828,6 +852,7 @@ private constructor(
             private var proxiedTo: JsonField<String> = JsonMissing.of()
             private var requestId: JsonField<String> = JsonMissing.of()
             private var statusCode: JsonField<Long> = JsonMissing.of()
+            private var targetConfigurationId: JsonField<Long> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(data: Data) = apply {
@@ -842,6 +867,7 @@ private constructor(
                 proxiedTo = data.proxiedTo
                 requestId = data.requestId
                 statusCode = data.statusCode
+                targetConfigurationId = data.targetConfigurationId
                 additionalProperties = data.additionalProperties.toMutableMap()
             }
 
@@ -978,6 +1004,32 @@ private constructor(
              */
             fun statusCode(statusCode: JsonField<Long>) = apply { this.statusCode = statusCode }
 
+            /**
+             * For a swap request, the configuration the data was encrypted to. Null for other
+             * requests.
+             */
+            fun targetConfigurationId(targetConfigurationId: Long?) =
+                targetConfigurationId(JsonField.ofNullable(targetConfigurationId))
+
+            /**
+             * Alias for [Builder.targetConfigurationId].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun targetConfigurationId(targetConfigurationId: Long) =
+                targetConfigurationId(targetConfigurationId as Long?)
+
+            /**
+             * Sets [Builder.targetConfigurationId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.targetConfigurationId] with a well-typed [Long]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun targetConfigurationId(targetConfigurationId: JsonField<Long>) = apply {
+                this.targetConfigurationId = targetConfigurationId
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -1015,6 +1067,7 @@ private constructor(
                     proxiedTo,
                     requestId,
                     statusCode,
+                    targetConfigurationId,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1046,6 +1099,7 @@ private constructor(
             proxiedTo()
             requestId()
             statusCode()
+            targetConfigurationId()
             validated = true
         }
 
@@ -1074,7 +1128,8 @@ private constructor(
                 (if (proxied.asKnown() == null) 0 else 1) +
                 (if (proxiedTo.asKnown() == null) 0 else 1) +
                 (if (requestId.asKnown() == null) 0 else 1) +
-                (if (statusCode.asKnown() == null) 0 else 1)
+                (if (statusCode.asKnown() == null) 0 else 1) +
+                (if (targetConfigurationId.asKnown() == null) 0 else 1)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1093,6 +1148,7 @@ private constructor(
                 proxiedTo == other.proxiedTo &&
                 requestId == other.requestId &&
                 statusCode == other.statusCode &&
+                targetConfigurationId == other.targetConfigurationId &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -1109,6 +1165,7 @@ private constructor(
                 proxiedTo,
                 requestId,
                 statusCode,
+                targetConfigurationId,
                 additionalProperties,
             )
         }
@@ -1116,7 +1173,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Data{apiKey=$apiKey, apiKeyId=$apiKeyId, configurationId=$configurationId, createdAt=$createdAt, domain=$domain, endpoint=$endpoint, method=$method, proxied=$proxied, proxiedTo=$proxiedTo, requestId=$requestId, statusCode=$statusCode, additionalProperties=$additionalProperties}"
+            "Data{apiKey=$apiKey, apiKeyId=$apiKeyId, configurationId=$configurationId, createdAt=$createdAt, domain=$domain, endpoint=$endpoint, method=$method, proxied=$proxied, proxiedTo=$proxiedTo, requestId=$requestId, statusCode=$statusCode, targetConfigurationId=$targetConfigurationId, additionalProperties=$additionalProperties}"
     }
 
     class Link
