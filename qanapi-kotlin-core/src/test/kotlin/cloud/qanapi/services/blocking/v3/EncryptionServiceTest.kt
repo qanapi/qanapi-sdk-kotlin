@@ -6,7 +6,7 @@ import cloud.qanapi.client.okhttp.QanapiOkHttpClient
 import cloud.qanapi.core.JsonValue
 import cloud.qanapi.models.v3.encryption.EncryptionDecryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptParams
-import cloud.qanapi.models.v3.encryption.EncryptionSwapParams
+import cloud.qanapi.models.v3.encryption.EncryptionSwapingParams
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -70,14 +70,14 @@ internal class EncryptionServiceTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
-    fun swap() {
+    fun swaping() {
         val client =
             QanapiOkHttpClient.builder().apiKey("My API Key").subdomain("My-Subdomain").build()
         val encryptionService = client.v3().encryption()
 
         val response =
-            encryptionService.swap(
-                EncryptionSwapParams.builder()
+            encryptionService.swaping(
+                EncryptionSwapingParams.builder()
                     .proxy("proxy")
                     .targetProxy("targetProxy")
                     .data(

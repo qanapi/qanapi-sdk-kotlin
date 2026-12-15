@@ -9,8 +9,8 @@ import cloud.qanapi.models.v3.encryption.EncryptionDecryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionDecryptResponse
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptResponse
-import cloud.qanapi.models.v3.encryption.EncryptionSwapParams
-import cloud.qanapi.models.v3.encryption.EncryptionSwapResponse
+import cloud.qanapi.models.v3.encryption.EncryptionSwapingParams
+import cloud.qanapi.models.v3.encryption.EncryptionSwapingResponse
 import com.google.errorprone.annotations.MustBeClosed
 
 interface EncryptionService {
@@ -61,18 +61,18 @@ interface EncryptionService {
      * index in the request. The x-qanapi-classification and x-qanapi-destination headers are not
      * used by this endpoint.
      */
-    fun swap(
+    fun swaping(
         targetProxy: String,
-        params: EncryptionSwapParams,
+        params: EncryptionSwapingParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): EncryptionSwapResponse =
-        swap(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
+    ): EncryptionSwapingResponse =
+        swaping(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
 
-    /** @see swap */
-    fun swap(
-        params: EncryptionSwapParams,
+    /** @see swaping */
+    fun swaping(
+        params: EncryptionSwapingParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): EncryptionSwapResponse
+    ): EncryptionSwapingResponse
 
     /** A view of [EncryptionService] that provides access to raw HTTP responses for each method. */
     interface WithRawResponse {
@@ -126,21 +126,21 @@ interface EncryptionService {
 
         /**
          * Returns a raw HTTP response for `post /v3/encryption/{proxy}/swap/{targetProxy}`, but is
-         * otherwise the same as [EncryptionService.swap].
+         * otherwise the same as [EncryptionService.swaping].
          */
         @MustBeClosed
-        fun swap(
+        fun swaping(
             targetProxy: String,
-            params: EncryptionSwapParams,
+            params: EncryptionSwapingParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<EncryptionSwapResponse> =
-            swap(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
+        ): HttpResponseFor<EncryptionSwapingResponse> =
+            swaping(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
 
-        /** @see swap */
+        /** @see swaping */
         @MustBeClosed
-        fun swap(
-            params: EncryptionSwapParams,
+        fun swaping(
+            params: EncryptionSwapingParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<EncryptionSwapResponse>
+        ): HttpResponseFor<EncryptionSwapingResponse>
     }
 }

@@ -27,7 +27,7 @@ import java.util.Objects
  * others: it is returned as null in "data" and reported in "errors" by its index in the request.
  * The x-qanapi-classification and x-qanapi-destination headers are not used by this endpoint.
  */
-class EncryptionSwapParams
+class EncryptionSwapingParams
 private constructor(
     private val proxy: String,
     private val targetProxy: String?,
@@ -68,7 +68,7 @@ private constructor(
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [EncryptionSwapParams].
+         * Returns a mutable builder for constructing an instance of [EncryptionSwapingParams].
          *
          * The following fields are required:
          * ```kotlin
@@ -79,7 +79,7 @@ private constructor(
         fun builder() = Builder()
     }
 
-    /** A builder for [EncryptionSwapParams]. */
+    /** A builder for [EncryptionSwapingParams]. */
     class Builder internal constructor() {
 
         private var proxy: String? = null
@@ -88,12 +88,12 @@ private constructor(
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
-        internal fun from(encryptionSwapParams: EncryptionSwapParams) = apply {
-            proxy = encryptionSwapParams.proxy
-            targetProxy = encryptionSwapParams.targetProxy
-            body = encryptionSwapParams.body.toBuilder()
-            additionalHeaders = encryptionSwapParams.additionalHeaders.toBuilder()
-            additionalQueryParams = encryptionSwapParams.additionalQueryParams.toBuilder()
+        internal fun from(encryptionSwapingParams: EncryptionSwapingParams) = apply {
+            proxy = encryptionSwapingParams.proxy
+            targetProxy = encryptionSwapingParams.targetProxy
+            body = encryptionSwapingParams.body.toBuilder()
+            additionalHeaders = encryptionSwapingParams.additionalHeaders.toBuilder()
+            additionalQueryParams = encryptionSwapingParams.additionalQueryParams.toBuilder()
         }
 
         fun proxy(proxy: String) = apply { this.proxy = proxy }
@@ -246,7 +246,7 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [EncryptionSwapParams].
+         * Returns an immutable instance of [EncryptionSwapingParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
@@ -258,8 +258,8 @@ private constructor(
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): EncryptionSwapParams =
-            EncryptionSwapParams(
+        fun build(): EncryptionSwapingParams =
+            EncryptionSwapingParams(
                 checkRequired("proxy", proxy),
                 targetProxy,
                 body.build(),
@@ -466,7 +466,7 @@ private constructor(
             return true
         }
 
-        return other is EncryptionSwapParams &&
+        return other is EncryptionSwapingParams &&
             proxy == other.proxy &&
             targetProxy == other.targetProxy &&
             body == other.body &&
@@ -478,5 +478,5 @@ private constructor(
         Objects.hash(proxy, targetProxy, body, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "EncryptionSwapParams{proxy=$proxy, targetProxy=$targetProxy, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "EncryptionSwapingParams{proxy=$proxy, targetProxy=$targetProxy, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

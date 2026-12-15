@@ -9,8 +9,8 @@ import cloud.qanapi.models.v3.encryption.EncryptionDecryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionDecryptResponse
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptResponse
-import cloud.qanapi.models.v3.encryption.EncryptionSwapParams
-import cloud.qanapi.models.v3.encryption.EncryptionSwapResponse
+import cloud.qanapi.models.v3.encryption.EncryptionSwapingParams
+import cloud.qanapi.models.v3.encryption.EncryptionSwapingResponse
 import com.google.errorprone.annotations.MustBeClosed
 
 interface EncryptionServiceAsync {
@@ -61,18 +61,18 @@ interface EncryptionServiceAsync {
      * index in the request. The x-qanapi-classification and x-qanapi-destination headers are not
      * used by this endpoint.
      */
-    suspend fun swap(
+    suspend fun swaping(
         targetProxy: String,
-        params: EncryptionSwapParams,
+        params: EncryptionSwapingParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): EncryptionSwapResponse =
-        swap(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
+    ): EncryptionSwapingResponse =
+        swaping(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
 
-    /** @see swap */
-    suspend fun swap(
-        params: EncryptionSwapParams,
+    /** @see swaping */
+    suspend fun swaping(
+        params: EncryptionSwapingParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): EncryptionSwapResponse
+    ): EncryptionSwapingResponse
 
     /**
      * A view of [EncryptionServiceAsync] that provides access to raw HTTP responses for each
@@ -129,21 +129,21 @@ interface EncryptionServiceAsync {
 
         /**
          * Returns a raw HTTP response for `post /v3/encryption/{proxy}/swap/{targetProxy}`, but is
-         * otherwise the same as [EncryptionServiceAsync.swap].
+         * otherwise the same as [EncryptionServiceAsync.swaping].
          */
         @MustBeClosed
-        suspend fun swap(
+        suspend fun swaping(
             targetProxy: String,
-            params: EncryptionSwapParams,
+            params: EncryptionSwapingParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<EncryptionSwapResponse> =
-            swap(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
+        ): HttpResponseFor<EncryptionSwapingResponse> =
+            swaping(params.toBuilder().targetProxy(targetProxy).build(), requestOptions)
 
-        /** @see swap */
+        /** @see swaping */
         @MustBeClosed
-        suspend fun swap(
-            params: EncryptionSwapParams,
+        suspend fun swaping(
+            params: EncryptionSwapingParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<EncryptionSwapResponse>
+        ): HttpResponseFor<EncryptionSwapingResponse>
     }
 }
