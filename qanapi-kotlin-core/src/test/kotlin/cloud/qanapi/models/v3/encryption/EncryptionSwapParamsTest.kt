@@ -5,11 +5,11 @@ package cloud.qanapi.models.v3.encryption
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-internal class EncryptionSwapingParamsTest {
+internal class EncryptionSwapParamsTest {
 
     @Test
     fun create() {
-        EncryptionSwapingParams.builder()
+        EncryptionSwapParams.builder()
             .proxy("proxy")
             .targetProxy("targetProxy")
             .data(
@@ -25,7 +25,7 @@ internal class EncryptionSwapingParamsTest {
     @Test
     fun pathParams() {
         val params =
-            EncryptionSwapingParams.builder()
+            EncryptionSwapParams.builder()
                 .proxy("proxy")
                 .targetProxy("targetProxy")
                 .data(
@@ -46,7 +46,7 @@ internal class EncryptionSwapingParamsTest {
     @Test
     fun body() {
         val params =
-            EncryptionSwapingParams.builder()
+            EncryptionSwapParams.builder()
                 .proxy("proxy")
                 .targetProxy("targetProxy")
                 .data(

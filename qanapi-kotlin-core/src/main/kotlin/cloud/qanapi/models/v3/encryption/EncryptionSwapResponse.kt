@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
 
-class EncryptionSwapingResponse
+class EncryptionSwapResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val data: JsonField<List<String?>>,
@@ -76,7 +76,7 @@ private constructor(
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [EncryptionSwapingResponse].
+         * Returns a mutable builder for constructing an instance of [EncryptionSwapResponse].
          *
          * The following fields are required:
          * ```kotlin
@@ -87,17 +87,17 @@ private constructor(
         fun builder() = Builder()
     }
 
-    /** A builder for [EncryptionSwapingResponse]. */
+    /** A builder for [EncryptionSwapResponse]. */
     class Builder internal constructor() {
 
         private var data: JsonField<MutableList<String?>>? = null
         private var errors: JsonField<MutableList<Error>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
-        internal fun from(encryptionSwapingResponse: EncryptionSwapingResponse) = apply {
-            data = encryptionSwapingResponse.data.map { it.toMutableList() }
-            errors = encryptionSwapingResponse.errors.map { it.toMutableList() }
-            additionalProperties = encryptionSwapingResponse.additionalProperties.toMutableMap()
+        internal fun from(encryptionSwapResponse: EncryptionSwapResponse) = apply {
+            data = encryptionSwapResponse.data.map { it.toMutableList() }
+            errors = encryptionSwapResponse.errors.map { it.toMutableList() }
+            additionalProperties = encryptionSwapResponse.additionalProperties.toMutableMap()
         }
 
         /** The swapped strings in the same order as the request. A failed string is null. */
@@ -172,7 +172,7 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [EncryptionSwapingResponse].
+         * Returns an immutable instance of [EncryptionSwapResponse].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
@@ -184,8 +184,8 @@ private constructor(
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): EncryptionSwapingResponse =
-            EncryptionSwapingResponse(
+        fun build(): EncryptionSwapResponse =
+            EncryptionSwapResponse(
                 checkRequired("data", data).map { it.toImmutable() },
                 checkRequired("errors", errors).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
@@ -202,7 +202,7 @@ private constructor(
      * @throws QanapiInvalidDataException if any value type in this object doesn't match its
      *   expected type.
      */
-    fun validate(): EncryptionSwapingResponse = apply {
+    fun validate(): EncryptionSwapResponse = apply {
         if (validated) {
             return@apply
         }
@@ -435,7 +435,7 @@ private constructor(
             return true
         }
 
-        return other is EncryptionSwapingResponse &&
+        return other is EncryptionSwapResponse &&
             data == other.data &&
             errors == other.errors &&
             additionalProperties == other.additionalProperties
@@ -446,5 +446,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "EncryptionSwapingResponse{data=$data, errors=$errors, additionalProperties=$additionalProperties}"
+        "EncryptionSwapResponse{data=$data, errors=$errors, additionalProperties=$additionalProperties}"
 }

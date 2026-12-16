@@ -4,7 +4,7 @@ package cloud.qanapi.proguard
 
 import cloud.qanapi.client.okhttp.QanapiOkHttpClient
 import cloud.qanapi.core.jsonMapper
-import cloud.qanapi.models.v3.encryption.EncryptionSwapingResponse
+import cloud.qanapi.models.v3.encryption.EncryptionSwapResponse
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import kotlin.reflect.full.memberFunctions
 import kotlin.reflect.jvm.javaMethod
@@ -52,22 +52,22 @@ internal class ProGuardCompatibilityTest {
     }
 
     @Test
-    fun encryptionSwapingResponseRoundtrip() {
+    fun encryptionSwapResponseRoundtrip() {
         val jsonMapper = jsonMapper()
-        val encryptionSwapingResponse =
-            EncryptionSwapingResponse.builder()
+        val encryptionSwapResponse =
+            EncryptionSwapResponse.builder()
                 .addData("string")
                 .addError(
-                    EncryptionSwapingResponse.Error.builder().index(0L).message("message").build()
+                    EncryptionSwapResponse.Error.builder().index(0L).message("message").build()
                 )
                 .build()
 
-        val roundtrippedEncryptionSwapingResponse =
+        val roundtrippedEncryptionSwapResponse =
             jsonMapper.readValue(
-                jsonMapper.writeValueAsString(encryptionSwapingResponse),
-                jacksonTypeRef<EncryptionSwapingResponse>(),
+                jsonMapper.writeValueAsString(encryptionSwapResponse),
+                jacksonTypeRef<EncryptionSwapResponse>(),
             )
 
-        assertThat(roundtrippedEncryptionSwapingResponse).isEqualTo(encryptionSwapingResponse)
+        assertThat(roundtrippedEncryptionSwapResponse).isEqualTo(encryptionSwapResponse)
     }
 }
