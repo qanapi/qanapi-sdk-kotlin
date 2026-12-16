@@ -8,7 +8,7 @@ repositories {
 
 allprojects {
     group = "cloud.qanapi"
-    version = "1.8.0" // x-release-please-version
+    version = "2.0.0" // x-release-please-version
 }
 
 subprojects {
