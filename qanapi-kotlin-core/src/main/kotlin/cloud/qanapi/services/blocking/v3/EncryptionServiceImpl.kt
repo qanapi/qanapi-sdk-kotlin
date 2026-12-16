@@ -20,6 +20,8 @@ import cloud.qanapi.models.v3.encryption.EncryptionDecryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionDecryptResponse
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptParams
 import cloud.qanapi.models.v3.encryption.EncryptionEncryptResponse
+import cloud.qanapi.models.v3.encryption.EncryptionSwapParams
+import cloud.qanapi.models.v3.encryption.EncryptionSwapResponse
 
 class EncryptionServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     EncryptionService {
@@ -46,6 +48,13 @@ class EncryptionServiceImpl internal constructor(private val clientOptions: Clie
     ): EncryptionEncryptResponse =
         // post /v3/encryption/{proxy}/encrypt
         withRawResponse().encrypt(params, requestOptions).parse()
+
+    override fun swap(
+        params: EncryptionSwapParams,
+        requestOptions: RequestOptions,
+    ): EncryptionSwapResponse =
+        // post /v3/encryption/{proxy}/swap/{targetProxy}
+        withRawResponse().swap(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EncryptionService.WithRawResponse {
@@ -114,6 +123,43 @@ class EncryptionServiceImpl internal constructor(private val clientOptions: Clie
             return errorHandler.handle(response).parseable {
                 response
                     .use { encryptHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val swapHandler: Handler<EncryptionSwapResponse> =
+            jsonHandler<EncryptionSwapResponse>(clientOptions.jsonMapper)
+
+        override fun swap(
+            params: EncryptionSwapParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<EncryptionSwapResponse> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("targetProxy", params.targetProxy())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "v3",
+                        "encryption",
+                        params._pathParam(0),
+                        "swap",
+                        params._pathParam(1),
+                    )
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { swapHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()

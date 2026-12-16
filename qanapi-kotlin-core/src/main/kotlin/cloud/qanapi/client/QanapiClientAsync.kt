@@ -3,7 +3,6 @@
 package cloud.qanapi.client
 
 import cloud.qanapi.core.ClientOptions
-import cloud.qanapi.services.async.V2ServiceAsync
 import cloud.qanapi.services.async.V3ServiceAsync
 
 /**
@@ -44,8 +43,6 @@ interface QanapiClientAsync {
 
     fun v3(): V3ServiceAsync
 
-    fun v2(): V2ServiceAsync
-
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -72,7 +69,5 @@ interface QanapiClientAsync {
         ): QanapiClientAsync.WithRawResponse
 
         fun v3(): V3ServiceAsync.WithRawResponse
-
-        fun v2(): V2ServiceAsync.WithRawResponse
     }
 }

@@ -250,8 +250,6 @@ class QanapiOkHttpClient private constructor() {
         /** A subdomain from the Qanapi account Settings */
         fun subdomain(subdomain: String) = apply { clientOptions.subdomain(subdomain) }
 
-        fun bearerToken(bearerToken: String?) = apply { clientOptions.bearerToken(bearerToken) }
-
         fun headers(headers: Headers) = apply { clientOptions.headers(headers) }
 
         fun headers(headers: Map<String, Iterable<String>>) = apply {

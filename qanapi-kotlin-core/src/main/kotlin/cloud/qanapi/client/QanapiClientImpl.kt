@@ -4,8 +4,6 @@ package cloud.qanapi.client
 
 import cloud.qanapi.core.ClientOptions
 import cloud.qanapi.core.getPackageVersion
-import cloud.qanapi.services.blocking.V2Service
-import cloud.qanapi.services.blocking.V2ServiceImpl
 import cloud.qanapi.services.blocking.V3Service
 import cloud.qanapi.services.blocking.V3ServiceImpl
 
@@ -28,8 +26,6 @@ class QanapiClientImpl(private val clientOptions: ClientOptions) : QanapiClient 
 
     private val v3: V3Service by lazy { V3ServiceImpl(clientOptionsWithUserAgent) }
 
-    private val v2: V2Service by lazy { V2ServiceImpl(clientOptionsWithUserAgent) }
-
     override fun async(): QanapiClientAsync = async
 
     override fun withRawResponse(): QanapiClient.WithRawResponse = withRawResponse
@@ -38,8 +34,6 @@ class QanapiClientImpl(private val clientOptions: ClientOptions) : QanapiClient 
         QanapiClientImpl(clientOptions.toBuilder().apply(modifier).build())
 
     override fun v3(): V3Service = v3
-
-    override fun v2(): V2Service = v2
 
     override fun close() = clientOptions.close()
 
@@ -50,17 +44,11 @@ class QanapiClientImpl(private val clientOptions: ClientOptions) : QanapiClient 
             V3ServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
-        private val v2: V2Service.WithRawResponse by lazy {
-            V2ServiceImpl.WithRawResponseImpl(clientOptions)
-        }
-
         override fun withOptions(
             modifier: (ClientOptions.Builder) -> Unit
         ): QanapiClient.WithRawResponse =
             QanapiClientImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier).build())
 
         override fun v3(): V3Service.WithRawResponse = v3
-
-        override fun v2(): V2Service.WithRawResponse = v2
     }
 }

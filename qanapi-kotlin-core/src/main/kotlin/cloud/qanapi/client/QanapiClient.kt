@@ -3,7 +3,6 @@
 package cloud.qanapi.client
 
 import cloud.qanapi.core.ClientOptions
-import cloud.qanapi.services.blocking.V2Service
 import cloud.qanapi.services.blocking.V3Service
 
 /**
@@ -44,8 +43,6 @@ interface QanapiClient {
 
     fun v3(): V3Service
 
-    fun v2(): V2Service
-
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -70,7 +67,5 @@ interface QanapiClient {
         fun withOptions(modifier: (ClientOptions.Builder) -> Unit): QanapiClient.WithRawResponse
 
         fun v3(): V3Service.WithRawResponse
-
-        fun v2(): V2Service.WithRawResponse
     }
 }
