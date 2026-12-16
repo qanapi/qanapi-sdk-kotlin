@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.0.0](https://github.com/qanapi/qanapi-sdk-kotlin/compare/v1.8.0...v2.0.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove v2 routes and add v3 swap route
+
+### Features
+
+* remove v2 routes and add v3 swap route ([190f483](https://github.com/qanapi/qanapi-sdk-kotlin/commit/190f483fed16cb7ccca553f7693365e2753762d9))
+* remove v2 routes and add v3 swap route ([7cfa15e](https://github.com/qanapi/qanapi-sdk-kotlin/commit/7cfa15e53be1cca9eb28419733464b1ac6659318))
+* rename swap route ([6c975d6](https://github.com/qanapi/qanapi-sdk-kotlin/commit/6c975d6b1f7bcf7e81949939b9c828bac3c0457c))
+* rename swap route ([e303217](https://github.com/qanapi/qanapi-sdk-kotlin/commit/e3032171edeae66781e58011d3bf826dbac69eca))
+
 ## 1.8.0 (2026-09-07)
 
 Full Changelog: [v1.7.0...v1.8.0](https://github.com/qanapi/qanapi-sdk-kotlin/compare/v1.7.0...v1.8.0)
